@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 
 const NUMBER = 2 // 상품 번호
 
-// 11_02: 화면과 API가 같은 주소라서 '/product/...'처럼 주소 없이 부른다 (CORS 불필요)
+// 11_04: 화면은 CloudFront, API는 서버(DuckDNS) — 주소가 다르다. 빌드할 때 .env.production의 VITE_API_URL이 들어간다
+//   값이 없으면(개발·11_02) 같은 주소로 부른다
+const API = import.meta.env.VITE_API_URL ?? ''
+
 export default function App() {
   const [product, setProduct] = useState(null)
   const [rating, setRating] = useState(null)
@@ -10,9 +13,9 @@ export default function App() {
   const [msg, setMsg] = useState('')
 
   async function load() {
-    setProduct(await (await fetch(`/product?number=${NUMBER}`)).json())
-    setRating(await (await fetch(`/product/${NUMBER}/rating`)).json())
-    setReviews((await (await fetch(`/product/${NUMBER}/reviews`)).json()).content)
+    setProduct(await (await fetch(`${API}/product?number=${NUMBER}`)).json())
+    setRating(await (await fetch(`${API}/product/${NUMBER}/rating`)).json())
+    setReviews((await (await fetch(`${API}/product/${NUMBER}/reviews`)).json()).content)
   }
 
   useEffect(() => { load() }, [])
@@ -20,7 +23,7 @@ export default function App() {
   async function submit(e) {
     e.preventDefault()
     const f = new FormData(e.target)
-    const res = await fetch(`/product/${NUMBER}/reviews`, {
+    const res = await fetch(`${API}/product/${NUMBER}/reviews`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ author: f.get('author'), rating: Number(f.get('rating')), content: f.get('content') }),
